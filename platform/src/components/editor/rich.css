@@ -1,0 +1,105 @@
+.rich-body {
+  min-width: 0;
+  line-height: 1.72;
+  font-size: 14px;
+  font-weight: 400;
+  color: #233f42;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.rich-body :is(p, h1, h2, h3, h4, h5, h6, blockquote, ol, ul, table, pre, hr) {
+  margin: 0.55em 0;
+}
+.rich-body > :first-child {
+  margin-top: 0;
+}
+.rich-body > :last-child {
+  margin-bottom: 0;
+}
+.rich-body p {
+  color: inherit;
+  font: inherit;
+  min-height: 1.6em;
+}
+.rich-body :is(h1, h2, h3, h4, h5, h6) {
+  display: block;
+  line-height: 1.4;
+}
+.rich-body h1 {
+  font-size: 1.5em;
+}
+.rich-body h2 {
+  font-size: 1.3em;
+}
+.rich-body h3 {
+  font-size: 1.15em;
+}
+.rich-body :is(ol, ul) {
+  padding-left: 1.8em;
+}
+.rich-body li p {
+  margin: 0.15em 0;
+}
+.rich-body a {
+  display: inline;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.rich-body blockquote {
+  padding: 8px 13px;
+  background: var(--soft);
+  border-left: 3px solid var(--accent);
+  color: #435a5d;
+}
+.rich-body blockquote > :is(p:first-child, p:last-child) {
+  margin: 0;
+}
+.rich-body hr {
+  border: none;
+  border-top: 1px solid var(--line);
+}
+.rich-body img {
+  max-width: 100%;
+  max-height: 320px;
+  display: block;
+  object-fit: contain;
+  margin: 10px 0;
+  border-radius: 6px;
+}
+.rich-body img.ProseMirror-selectednode {
+  outline: 2px solid var(--accent);
+}
+.rich-body pre {
+  background: #183033;
+  color: #f2f9fa;
+  white-space: pre-wrap;
+  border-radius: 8px;
+  padding: 12px;
+}
+.rich-body :not(pre) > code {
+  background: var(--soft);
+  color: var(--accent);
+  border-radius: 4px;
+  padding: 0 4px;
+}
+.rich-body table {
+  width: 100%;
+  min-width: 0 !important;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+.rich-body table :is(th, td) {
+  border: 1px solid #ceddda;
+  padding: 5px 9px;
+  white-space: normal;
+  max-width: none;
+  text-align: left;
+  vertical-align: top;
+}
+.rich-body table p {
+  margin: 0;
+}
+.rich-body .selectedCell {
+  background: var(--soft);
+}

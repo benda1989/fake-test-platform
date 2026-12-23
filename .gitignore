@@ -1,0 +1,52 @@
+## ide
+**/.idea
+*.iml
+rebel.xml
+
+## backend
+**/target
+**/logs
+
+## front
+**/*.lock
+os_del.cmd
+os_del_doc.cmd
+.svn
+derby.log
+.cursor
+.history
+.claude
+node_modules/
+dist/
+.run/
+.env.local
+.DS_Store
+
+/config/jeecg/
+/jeecg-boot/config/jeecg/
+
+# Deployment secrets (only the template is distributed)
+.env
+.env.*
+!.env.example
+
+*.log
+*.pem
+*.key
+*.p12
+*.jks
+*.crt
+*.keystore
+*.dump
+*.sql.gz
+*.rdb
+*.zip
+*.bak
+*.local
+.env*
+*.env
+*.env.*
+*.class
+*.jar
+.vscode/
+coverage/

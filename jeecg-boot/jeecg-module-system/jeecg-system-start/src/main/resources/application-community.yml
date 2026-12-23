@@ -1,0 +1,31 @@
+server:
+  address: ${API_HOST:127.0.0.1}
+  port: ${API_PORT:8086}
+spring:
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 21MB
+  datasource:
+    dynamic:
+      datasource:
+        master:
+          url: jdbc:mysql://${MYSQL_HOST:127.0.0.1}:${MYSQL_PORT:3306}/${MYSQL_DATABASE:community_demo}?characterEncoding=UTF-8&useUnicode=true&useSSL=false&tinyInt1isBit=false&allowPublicKeyRetrieval=true&serverTimezone=${MYSQL_TIMEZONE:Asia/Shanghai}
+          username: ${MYSQL_USER:root}
+          password: ${MYSQL_PWD:}
+  data:
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      database: ${REDIS_DB:8}
+jeecg:
+  redisson:
+    address: ${REDIS_HOST:127.0.0.1}:${REDIS_PORT:6379}
+    password: ${REDIS_PASSWORD:}
+  shiro:
+    excludeUrls: /community/public/register,/community/public/site,/community/public/banner/*,/community/public/list/*,/community/public/mail/*,/community/public/image/*,/community/public,/community/public/activities,/community/public/activities/*,/community/public/circles,/community/public/categories,/community/public/posts,/community/public/posts/*,/community/public/files/*,/community/public/files/*/meta
+community:
+  assistant:
+    enabled: ${COMMUNITY_ASSISTANT_ENABLED:true}
+    writes: ${COMMUNITY_ASSISTANT_WRITES:true}
