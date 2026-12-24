@@ -4,6 +4,10 @@
 
 [网站介绍与操作指南](docs/guide.md) · [部署说明](docs/deployment.md) · [AI 助理与交互示例](docs/assistant.md)
 
+![社区首页的发布讨论、参与测试入口和四个讨论板块](docs/images/community-home.png)
+
+[查看活动对比与反馈流程](docs/guide.md#测试活动全流程) · [查看 AI 助理报名回执](docs/assistant.md#从活动对比到报名回执)
+
 ## 第一次运行
 
 需要 JDK 17、Maven、Node.js 22.12+、pnpm、npm、MySQL 8 和 Redis。先按[部署说明](docs/deployment.md)准备本地服务和专用数据库账号。在项目根目录执行以下命令。
@@ -25,6 +29,15 @@ chmod 600 .env
 1. 以 `user_a` 访问「交流讨论」，搜索“笔记”，进入帖子并回复。换用 `user_b` 回复指定楼层。
 2. 以 `company_01` 在管理后台新建一场写作助手测试，设置报名期、测试期和反馈期。以普通成员身份报名并在测试期提交反馈。
 3. 回到「反馈管理」答复问题，再从成员的「我的 → 问题与建议」查看处理记录。以 `admin_01` 检查角色授权和站点预览。
+
+<details>
+<summary>查看管理后台截图</summary>
+
+![运营总览展示测试活动数、报名人次、待处理反馈和最近反馈](docs/images/admin-overview.png)
+
+点击「待处理反馈」可以进入反馈管理，按状态筛选待办。
+
+</details>
 
 ## 项目结构
 
