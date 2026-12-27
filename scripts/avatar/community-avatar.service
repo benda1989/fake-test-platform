@@ -1,0 +1,19 @@
+[Unit]
+Description=Community avatar renderer
+
+[Service]
+WorkingDirectory=%h/community-avatar/src
+UMask=0077
+EnvironmentFile=%h/community-avatar/avatar.env
+Environment=PYTHONPATH=%h/community-avatar/src
+Environment=HF_HUB_OFFLINE=1 TORCHDYNAMO_DISABLE=1 OMP_NUM_THREADS=3
+ExecStart=%h/community-avatar/env/bin/python -u %h/community-avatar/server.py
+Restart=on-failure
+RestartSec=15
+NoNewPrivileges=yes
+LimitCORE=0
+StandardOutput=null
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=default.target

@@ -31,7 +31,9 @@ createServer((req,res)=>{
  const headers={host:apiHost+':'+apiPort}
  for(const key of ['content-type','content-length','x-access-token','x-community-session','accept','range'])if(h[key])headers[key]=h[key]
  const upstream=request({hostname:apiHost,port:apiPort,path:req.url,method:req.method,headers},answer=>{
+  answer.on('error',()=>res.destroy())
   res.writeHead(answer.statusCode,answer.headers);answer.pipe(res)
  })
- upstream.on('error',()=>fail(502));req.pipe(upstream)
+ res.on("close",()=>{if(!res.writableEnded)upstream.destroy()})
+ upstream.on("error",()=>fail(502));req.pipe(upstream)
 }).listen(port,host,()=>console.log('评审入口已启动，监听 '+host+':'+port))

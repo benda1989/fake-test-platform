@@ -29,6 +29,7 @@ export function config(env=process.env) {
     check(k,/^[1-9]\d{0,4}$/.test(conf[k]) && +conf[k]<=65535)
   check('WEB_PORT / API_PORT',conf.WEB_PORT!==conf.API_PORT)
   check('MYSQL_DATABASE',/^[a-zA-Z0-9_]{1,64}$/.test(conf.MYSQL_DATABASE))
+  check('COMMUNITY_AVATAR_HOST', !conf.COMMUNITY_AVATAR_HOST || /^[a-zA-Z0-9_][a-zA-Z0-9_.@-]{0,127}$/.test(conf.COMMUNITY_AVATAR_HOST))
   check('MYSQL_USER',conf.MYSQL_USER.length>0)
   check('MYSQL_TIMEZONE',/^[a-zA-Z0-9_+/-]+$/.test(conf.MYSQL_TIMEZONE))
   check('REDIS_DB',/^(0|[1-9]\d{0,4})$/.test(conf.REDIS_DB))

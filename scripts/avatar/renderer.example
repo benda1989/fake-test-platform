@@ -1,0 +1,8 @@
+# Copy to ~/community-avatar/avatar.env on the rendering host only.
+# Select one device by CUDA index or UUID.
+CUDA_VISIBLE_DEVICES=
+# Full HTTP(S) endpoint. Use a private loopback service or a trusted HTTPS endpoint.
+AVATAR_TTS_URL=
+# Absolute paths to authorized media on the rendering host.
+AVATAR_REFERENCE_AUDIO=
+AVATAR_PORTRAIT=

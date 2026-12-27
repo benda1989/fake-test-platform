@@ -79,6 +79,7 @@ public class Accounts implements CommunityLogin {
         if(rows.isEmpty())return true;
         if(!rows.get(0).get("generation").equals(identity.generation()))return false;
         db.update("INSERT IGNORE INTO community_login(digest,user_id,generation) VALUES(?,?,?)",digest(token),id,identity.generation());
+        Honors.recordVisit(db,id);
         return true;
     }
 

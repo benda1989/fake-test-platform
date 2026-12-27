@@ -87,6 +87,7 @@ public class Assistant {
                 }
                 var data=new LinkedHashMap<>(response.data());
                 data.put("provider",agent.provider());
+                if(!result.guides().isEmpty()) data.put("guides",result.guides());
                 if(!result.suggestion().isBlank()) data.put("suggestion",result.suggestion());
                 data.putAll(memory.remember(ctx,snapshot,input,response,result));
                 return new Answer(response.reply(),steps,response.auditId(),response.result(),data);

@@ -8,6 +8,8 @@
 
 [查看活动对比与反馈流程](docs/guide.md#测试活动全流程) · [查看 AI 助理报名回执](docs/assistant.md#从活动对比到报名回执)
 
+可选功能包括[成员操作指南](docs/assistant-guide.md)和[数字人讲解](scripts/avatar/README.md)。默认不连接渲染服务。
+
 ## 第一次运行
 
 需要 JDK 17、Maven、Node.js 22.12+、pnpm、npm、MySQL 8 和 Redis。先按[部署说明](docs/deployment.md)准备本地服务和专用数据库账号。在项目根目录执行以下命令。

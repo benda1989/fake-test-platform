@@ -14,5 +14,5 @@ mysql_local "$MYSQL_DATABASE" < database/schema.sql
 mysql_local "$MYSQL_DATABASE" < database/data.sql
 credentials=".run/accounts-$MYSQL_DATABASE-$(basename "$private_dir").tsv"
 "$JAVA_HOME/bin/java" -cp "$private_dir" InitDemo "$credentials" | mysql_local "$MYSQL_DATABASE"
-echo "四个账号的随机密码仅保存在 $credentials，请妥善保管。"
+echo "四个账号的随机密码仅保存在 ${credentials}，请妥善保管。"
 mysql_local "$MYSQL_DATABASE" -e "SELECT (SELECT COUNT(*) FROM community_post) AS posts,(SELECT COUNT(*) FROM community_test_activity) AS activities,(SELECT COUNT(*) FROM community_signup) AS signups,(SELECT COUNT(*) FROM community_issue) AS feedback;"

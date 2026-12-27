@@ -29,7 +29,14 @@ CREATE TABLE IF NOT EXISTS community_honor_delta (
 CREATE TABLE IF NOT EXISTS community_honor_review (
  source_key varchar(150) PRIMARY KEY, excluded int NOT NULL, reason varchar(200), revision int NOT NULL
 );
+CREATE TABLE IF NOT EXISTS community_visit_day (
+ user_id varchar(64) NOT NULL, day_key date NOT NULL, PRIMARY KEY(user_id,day_key)
+);
 START TRANSACTION;
+-- Recover only known login days. Keep visits independent of session expiry and XP.
+INSERT IGNORE INTO community_visit_day(user_id,day_key)
+ SELECT DISTINCT user_id,DATE(created) FROM community_login
+ WHERE created >= CURRENT_DATE - INTERVAL 29 DAY AND created < CURRENT_DATE + INTERVAL 1 DAY;
 INSERT IGNORE INTO community_like_origin SELECT user_id,kind,target,liked_at FROM community_like WHERE kind IN ('posts','replies');
 INSERT IGNORE INTO sys_permission(id,parent_id,name,menu_type,perms,perms_type,status,is_route,del_flag) VALUES
  ('gg_contribution','gg_issues','确认与撤销贡献',2,'community:feedback:honor','1','1',0,0),

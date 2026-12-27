@@ -1,0 +1,44 @@
+diff --git a/flash_head/src/modules/flash_head_model.py b/flash_head/src/modules/flash_head_model.py
+index e2a228c..95bf05a 100755
+--- a/flash_head/src/modules/flash_head_model.py
++++ b/flash_head/src/modules/flash_head_model.py
+@@ -9,12 +9,13 @@ from diffusers.configuration_utils import ConfigMixin, register_to_config
+ from flash_head.configs.inference_config import USE_LOSSY_ACCEL
+ import torch.cuda.amp as amp
+ import torch.distributed as dist
+-from xfuser.core.distributed import (
+-    get_sequence_parallel_rank,
+-    get_sequence_parallel_world_size,
+-    get_sp_group,
+-)
+-from xfuser.core.long_ctx_attention import xFuserLongContextAttention
++if dist.is_initialized() and dist.get_world_size() > 1:
++    from xfuser.core.distributed import (
++        get_sequence_parallel_rank,
++        get_sequence_parallel_world_size,
++        get_sp_group,
++    )
++    from xfuser.core.long_ctx_attention import xFuserLongContextAttention
+ try:
+     import flash_attn_interface
+     FLASH_ATTN_3_AVAILABLE = True
+diff --git a/flash_head/src/pipeline/flash_head_pipeline.py b/flash_head/src/pipeline/flash_head_pipeline.py
+index 9fc917f..6c1ea21 100644
+--- a/flash_head/src/pipeline/flash_head_pipeline.py
++++ b/flash_head/src/pipeline/flash_head_pipeline.py
+@@ -14,7 +14,6 @@ from flash_head.src.modules.flash_head_model import WanModelAudioProject
+ from flash_head.audio_analysis.wav2vec2 import Wav2Vec2Model
+ from flash_head.configs.inference_config import USE_LOSSY_ACCEL
+ from flash_head.utils.utils import match_and_blend_colors_torch, resize_and_centercrop
+-from flash_head.utils.facecrop import process_image
+
+ # use FP8 GEMM to speedup inference
+ USE_FP8_GEMM = True
+@@ -30,6 +29,7 @@ def get_cond_image_dict(cond_image_path_or_dir, use_face_crop):
+     def get_image(cond_image_path, use_face_crop):
+         if use_face_crop:
+             try:
++                from flash_head.utils.facecrop import process_image
+                 image = process_image(cond_image_path)
+                 return image
+             except Exception as e:

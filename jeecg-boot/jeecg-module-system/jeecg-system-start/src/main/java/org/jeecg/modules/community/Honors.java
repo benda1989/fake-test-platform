@@ -95,13 +95,17 @@ public class Honors {
         WHERE COALESCE(v.excluded,0)=0 AND e.happened IS NOT NULL
         ORDER BY e.happened,e.source_key
         """;
+    static void recordVisit(JdbcTemplate db,String uid){
+        db.update("INSERT IGNORE INTO community_visit_day(user_id,day_key) VALUES(?,?)",uid,LocalDate.now(ZONE));
+    }
     record Bucket(LocalDate date,String kind){}
     record Event(LocalDate date,String kind,Long post,Long reply,Long issue,int points,String note,LocalDate participated){}
     static final class Score {
-        final LocalDate today=LocalDate.now(ZONE);
+        final LocalDate today;
+        Score(LocalDate today){this.today=today;}
         final Map<String,LocalDate> earned=new HashMap<>();
         final Map<Bucket,Integer> days=new HashMap<>();
-        final Set<LocalDate> active=new TreeSet<>(), published=new HashSet<>();
+        final Set<LocalDate> active=new TreeSet<>(), visits=new TreeSet<>(), published=new HashSet<>();
         final Set<String> threads=new HashSet<>(), helpers=new HashSet<>();
         final Set<Long> activities=new HashSet<>();
         final List<Event> events=new ArrayList<>();
@@ -142,7 +146,8 @@ public class Honors {
     private static Map<String,Score> scores(JdbcTemplate db,Collection<String> names,boolean detail){
         Map<String,Score> result=new HashMap<>();
         if(names.isEmpty())return result;
-        names.forEach(n->result.put(n,new Score()));
+        LocalDate today=LocalDate.now(ZONE);
+        names.forEach(n->result.put(n,new Score(today)));
         String marks=String.join(",",Collections.nCopies(names.size(),"?"));
         var args=new ArrayList<String>();
         for(int i=0;i<3;i++)args.addAll(names);
@@ -152,6 +157,18 @@ public class Honors {
                 date==null?null:date.toLocalDate(),rs.getObject("post_id",Long.class),rs.getObject("reply_id",Long.class),
                 rs.getObject("issue_id",Long.class),rs.getObject("activity_id",Long.class),rs.getString("helper"),detail);
         },args.toArray());
+        var visitArgs=new ArrayList<Object>(names);
+        visitArgs.add(today.minusDays(29));
+        visitArgs.add(today);
+        db.query("""
+            SELECT u.username,v.day_key FROM sys_user u JOIN community_visit_day v ON v.user_id=u.id
+            WHERE u.username IN (%s) AND v.day_key BETWEEN ? AND ?
+            """.formatted(marks),rs->{
+            Score score=result.get(rs.getString("username"));
+            LocalDate day=rs.getDate("day_key").toLocalDate();
+            score.active.add(day);
+            if(detail)score.visits.add(day);
+        },visitArgs.toArray());
         return result;
     }
     // Withdraw display consent for a lapsed award even if the owner hasn't visited their profile.
@@ -257,6 +274,7 @@ public class Honors {
         out.put("display",new Display(on(saved,"show_level"),on(saved,"show_title"),(String)saved.get("badge"),(Integer)saved.get("revision")));
         out.put("worn",s.badge((String)saved.get("badge")));
         if(summary)return out;
+        out.put("visits",s.visits.stream().map(Object::toString).toList());
         var earned=new HashMap<String,String>();
         db.query("SELECT code,earned FROM community_achievement WHERE user_id=?",rs->{
             earned.put(rs.getString(1),rs.getString(2));

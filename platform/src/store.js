@@ -366,6 +366,22 @@ export async function windowPage(kind, page = 1, anchor = '', append = false) {
     return false
   }
 }
+// Only foreground visits count. The periodic data refresh must never mark an idle tab active.
+let lastVisit = ''
+export async function recordVisit({ username, profile }) {
+  if (admin || sitePreview || document.hidden || !username || Number(profile?.blocked)) return
+  const day = new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10)
+  const key = username + '/' + day
+  if (lastVisit === key) return
+  lastVisit = key
+  try {
+    await request('community/honors/visit', {})
+    return data.value.username === username
+  } catch {
+    // Retry on the next interaction without blocking the page.
+    if (lastVisit === key) lastVisit = ''
+  }
+}
 export async function load(metadata = true) {
   clearTimeout(reloadTimer)
   const order = ++current,
@@ -501,6 +517,8 @@ export async function load(metadata = true) {
           tasks.push(fetchList('activities', { id: selected }).then((x) => (result.selectedActivity = x.items[0])))
       }
     }
+    // On a restored session, persist the visit before the profile reads its calendar.
+    if (signed && base.username !== data.value.username) tasks.push(recordVisit(base))
     await Promise.all(tasks)
     if (order !== current) return
     if (route !== section.value) return await load()

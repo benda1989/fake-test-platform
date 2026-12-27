@@ -56,6 +56,7 @@ onUnmounted(() => {
   clearInterval(timer)
   seq++
 })
+const visited = computed(() => day.value && !kind.value && h.value.visits?.includes(day.value))
 const count = computed(() => h.value.active.length)
 const likes = computed(() => h.value.postLikes + h.value.replyLikes)
 const next = computed(() => h.value.levels[h.value.level])
@@ -170,6 +171,7 @@ function selectDay(date) {
             <input aria-label="日期" type="date" v-model="day" @change="filter(day)" />
             <button v-if="day || kind" @click="selectDay('')">清空筛选</button>
           </div>
+          <p v-if="visited">{{ day }} · 已登录访问社区，计入活跃天数，不增加经验。</p>
           <div v-for="(e, i) in h.events" :key="i" class="line entry">
             <div>
               <b>{{ h.rules[e.kind].label }}　+{{ e.points }}</b
@@ -180,7 +182,7 @@ function selectDay(date) {
               {{ e.reply ? '回复' : '主帖' }} #{{ e.reply || e.post }}<ArrowRight />
             </button>
           </div>
-          <p v-if="!h.total">暂无符合条件的记录。<button @click="go('posts')">去参与讨论</button></p>
+          <p v-if="!h.total && !visited">暂无符合条件的记录。<button @click="go('posts')">去参与讨论</button></p>
           <div v-if="h.total > 20" class="line">
             <button :disabled="page === 1" @click="filter(day, page - 1)">上一页</button>{{ page }} /
             {{ Math.ceil(h.total / 20)

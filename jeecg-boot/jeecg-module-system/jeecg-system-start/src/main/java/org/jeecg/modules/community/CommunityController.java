@@ -65,6 +65,9 @@ public class CommunityController {
     public void follow(@PathVariable String key){site.follow(key);}
 
     @org.springframework.beans.factory.annotation.Autowired Honors honors;
+    @PostMapping("/honors/visit")
+    @Grant("community:portal:view")
+    public void visit(){Honors.recordVisit(service.jdbc(),actor().getId());}
     @GetMapping("/honors")
     public Object honors(@RequestParam Map<String,String> filters){return honors.mine(filters,null);}
     @PostMapping("/honors/display")
@@ -145,6 +148,7 @@ public class CommunityController {
             data.put("stats",stats);
         }
         data.put("agentProvider",assistant.agentProvider());
+        data.put("avatarEnabled",avatar.configured() && can("ai:chat"));
         return data;
     }
 
@@ -350,6 +354,16 @@ public class CommunityController {
         String session=field(input,"sessionId");
         require(session.equals(http.getHeader("X-Community-Session")));
         return response(assistant.askAgent(context(http,session),field(input,"utterance")));
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired AvatarPlayback avatar;
+
+    @PostMapping("/ai/avatar")
+    @Grant({"community:portal:view","community:ai:chat"})
+    public void speak(@RequestBody Map<String,Object> input,HttpServletRequest http,
+                      jakarta.servlet.http.HttpServletResponse response) throws java.io.IOException {
+        check(input.keySet().equals(Set.of("playbackId")),"播报字段无效");
+        avatar.stream(context(http,http.getHeader("X-Community-Session")),field(input,"playbackId"),response);
     }
 
     @PostMapping("/ai/prepare-signup")

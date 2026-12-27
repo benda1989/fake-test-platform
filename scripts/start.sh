@@ -40,7 +40,7 @@ echo "${jdk}，Node.js ${node_version}，构建工具可用。"
 
 migrations=(scripts/{mcp,rich,files,iteration-01,iteration-02,iteration-03-05,activity-plan,signup-removal,iteration-06,iteration-07}.sql)
 for file in platform/{package.json,pnpm-lock.yaml} community-mcp/{package.json,package-lock.json,index.mjs,catalog.json,transport.mjs} \
-            jeecg-boot/pom.xml "${migrations[@]}"; do
+            jeecg-boot/pom.xml docs/assistant-guide.md "${migrations[@]}"; do
   [[ -r "$file" ]] || fail "缺少或无法读取 ${file}。"
 done
 [[ -x scripts/services.sh && -x scripts/backend.sh ]] || fail '请检查 scripts/services.sh 和 scripts/backend.sh 的执行权限。'
@@ -91,11 +91,11 @@ if [[ $mode == --check ]]; then
 fi
 
 if [[ ! -x platform/node_modules/.bin/vite || ! -d platform/node_modules/@tiptap/vue-3 || ! -d platform/node_modules/dompurify ]]; then
-  pnpm --dir platform install --frozen-lockfile
+  env -u COMMUNITY_AVATAR_HOST pnpm --dir platform install --frozen-lockfile
 fi
 export COMMUNITY_MCP_DIR="$PWD/community-mcp"
 if [[ ! -d community-mcp/node_modules/@modelcontextprotocol/sdk ]]; then
-  npm --prefix community-mcp ci --ignore-scripts --no-audit --no-fund
+  env -u COMMUNITY_AVATAR_HOST npm --prefix community-mcp ci --ignore-scripts --no-audit --no-fund
 fi
 # Upgrade existing installations without replaying the sample data.
 if [[ $mode != --reuse-backend ]]; then
@@ -137,7 +137,7 @@ else
 fi
 echo "前台 http://$WEB_CONNECT:$WEB_PORT/  后台 http://$WEB_CONNECT:$WEB_PORT/admin"
 # Do not pass credentials to the browser build or its development server.
-unset COMMUNITY_SIGNING_SECRET MYSQL_PWD REDIS_PASSWORD MODEL_KEY SPRING_MAIL_PASSWORD REDISCLI_AUTH MODEL_URL
+unset COMMUNITY_AVATAR_HOST COMMUNITY_SIGNING_SECRET MYSQL_PWD REDIS_PASSWORD MODEL_KEY SPRING_MAIL_PASSWORD REDISCLI_AUTH MODEL_URL
 if [[ "$WEB_HOST" == 127.0.0.1 && $WEB_MODE == auto ]]; then
   pnpm --dir platform dev
 else

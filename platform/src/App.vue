@@ -35,6 +35,8 @@ import {
   pendingList,
   backToDiscussions,
   request,
+  refreshId,
+  recordVisit,
 } from './store'
 import { issueRoute, memberRoute, list } from './feedback'
 const IssuePage = defineAsyncComponent(() => import('./IssuePage.vue'))
@@ -72,6 +74,11 @@ async function refresh() {
   } catch (e) {
     failed.value = !data.value.categories.length
     toast(e.message)
+  }
+}
+async function revisit() {
+  if (await recordVisit(data.value)) {
+    if (['profile', 'my-honors'].includes(section.value)) refreshId.value++
   }
 }
 function visible() {
@@ -121,6 +128,9 @@ onMounted(() => {
   }
   refresh()
   window.addEventListener('focus', visible)
+  window.addEventListener('focus', revisit)
+  document.addEventListener('visibilitychange', revisit)
+  document.addEventListener('click', revisit, true)
   timer = setInterval(visible, 30000)
 })
 onUnmounted(() => {
@@ -128,6 +138,9 @@ onUnmounted(() => {
   headerObserver.disconnect()
   clearInterval(timer)
   window.removeEventListener('focus', visible)
+  window.removeEventListener('focus', revisit)
+  document.removeEventListener('visibilitychange', revisit)
+  document.removeEventListener('click', revisit, true)
 })
 </script>
 

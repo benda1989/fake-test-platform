@@ -79,7 +79,7 @@ const shortDate = date => Number(date.slice(5, 7)) + '月' + Number(date.slice(8
         </tbody>
       </table>
       <div class="legend">
-        <span><i></i>已活跃</span><span><i class="ring"></i>今天</span>
+        <span><i></i>已活跃</span><span><i class="ring"></i>{{ active.includes(today) ? '今日已活跃' : '今天' }}</span>
         <small>点击日期查看成长明细</small>
       </div>
     </div>
@@ -104,7 +104,7 @@ const shortDate = date => Number(date.slice(5, 7)) + '月' + Number(date.slice(8
           <b>{{ t.days }} 天</b>
         </div>
       </div>
-      <small>发帖、回复他人主帖或提交获确认的反馈都算活跃，每天只计一次。</small>
+      <small>登录、登录后回访、发帖、回复他人主帖或提交获确认的反馈都算活跃。每天只计一次，访问不增加经验。</small>
       <small v-if="active.includes(first)">明天将有 1 个活跃日移出统计期。</small>
     </aside>
   </div>

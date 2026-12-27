@@ -1,8 +1,9 @@
 <script setup>
 import ActivityRoute from './ActivityRoute.vue'
 import {routeFields} from './activityRoute'
-import { ref, computed, nextTick, onMounted, onUnmounted } from 'vue'
+import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue'
 import {
+  Video,
   Trash2,
   Sparkles,
   Maximize2,
@@ -15,6 +16,7 @@ import {
   ArrowRight,
   UserRound,
 } from 'lucide-vue-next'
+import AvatarPlayer from './AvatarPlayer.vue'
 import AssistantShortcuts from './AssistantShortcuts.vue'
 import { useFloatingWindow } from './floatingWindow'
 import { openIssue } from './feedback'
@@ -39,6 +41,9 @@ const { target, expanded, maximize, restore, checkWindow, focusWindow } = useFlo
     if (pending.value && list.value) list.value.scrollTop = list.value.scrollHeight
   },
 )
+const avatarOn = ref(false)
+const playbackId = ref('')
+watch(expanded, (value) => { if (!value) avatarOn.value = false }, { flush: 'sync' })
 function dismiss() {
   open.value = false
   restore()
@@ -170,6 +175,8 @@ function ensureSession() {
   return opening
 }
 function forgetPage() {
+  avatarOn.value = false
+  playbackId.value = ''
   epoch++
   preference.value = ''
   sessionId = ''
@@ -188,6 +195,7 @@ function checkExpiry() {
 }
 async function clearConversation() {
   if (clearing.value || waiting.value) return
+  playbackId.value = ''
   clearing.value = true
   sessionError.value = ''
   try {
@@ -240,6 +248,7 @@ onUnmounted(() => {
 
 async function run(endpoint, body) {
   if (waiting.value || clearing.value) return
+  playbackId.value = ''
   const version = epoch
   waiting.value = true
   sessionError.value = ''
@@ -284,6 +293,7 @@ async function run(endpoint, body) {
     } else {
       if (endpoint === 'confirm' || endpoint === 'cancel') pending.value = null
       messages.value.push(msg)
+      if (result.result === 'answer') playbackId.value = result.data?.playbackId || ''
       if (result.result === 'success') {
         try {
           await load()
@@ -368,7 +378,7 @@ defineExpose({ find })
   <Teleport v-else :to="target || dock">
     <section
       class="assistant panel"
-      :class="{ expanded }"
+      :class="{ expanded, narrating: expanded && avatarOn }"
       :aria-label="assistantName"
       :style="{ '--accent': data.view.primary_color || '#087C72' }"
       @keydown.esc="expanded ? restore() : dismiss()"
@@ -377,6 +387,11 @@ defineExpose({ find })
         <h2><Sparkles />{{ assistantName }}</h2>
         <small v-if="expanded" class="user-name">{{ data.name }}</small>
         <div class="window-controls">
+          <button v-if="expanded && data.avatarEnabled" class="expand toggle-avatar" role="switch" aria-label="数字人讲解"
+            :aria-checked="avatarOn" :title="avatarOn ? '关闭数字人讲解' : '开启后朗读最近一条和后续回答'"
+            @click="avatarOn = !avatarOn">
+            <Video />数字人<span class="switch-track" />
+          </button>
           <button v-if="expanded" class="expand" title="返回社区小窗，保留对话" @click="restore">
             <Minimize2 />返回小窗
           </button>
@@ -413,6 +428,10 @@ defineExpose({ find })
               </button>
             </template>
           </div>
+          <details v-for="(body, title) in m.guides" :key="title" class="guide-source">
+            <summary>操作指南 · {{ title }}</summary>
+            <p>{{ body }}</p>
+          </details>
           <article v-if="m.suggestion != null && i === messages.length - 1 && !pending" class="choice preference-card">
             <label
               >跨对话使用的偏好
@@ -508,6 +527,7 @@ defineExpose({ find })
         </article>
         <small v-if="waiting" role="status">{{ !pending ? '正在查询并核对社区数据…' : '正在核对信息…' }}</small>
       </div>
+      <AvatarPlayer v-if="expanded && avatarOn" :playback-id="playbackId" :session="sessionId" :waiting="waiting" />
       <small v-if="sessionError" class="session-error" role="alert">{{ sessionError }}</small>
       <form class="actions" @submit.prevent="send">
         <input
@@ -555,6 +575,9 @@ defineExpose({ find })
   flex-wrap: nowrap;
   gap: 8px;
 }
+.guide-source { margin:10px 0; font-size:14px; line-height:1.7 }
+.guide-source summary { color:var(--accent) }
+.guide-source p { padding:10px 14px; border-left:3px solid var(--accent); margin:6px 0; background:white }
 .trace {
   margin: 9px 0;
   font-size: 13px;
@@ -713,6 +736,21 @@ dd {
   max-height: none;
   padding: 24px max(16px, calc((100% - 780px) / 2));
   font-size: 16px;
+}
+.toggle-avatar[aria-checked="true"] { background:var(--soft) }
+.switch-track { width:26px; height:15px; padding:2px; border-radius:10px; background:#86979b }
+.switch-track::after { content:''; display:block; width:11px; height:11px; background:white; border-radius:50% }
+[aria-checked="true"] .switch-track { background:var(--accent) }
+[aria-checked="true"] .switch-track::after { transform:translateX(11px) }
+@media (min-width:801px) and (min-height:491px) {
+  .expanded.narrating .conversation {
+    padding-right:max(calc((100% - 780px) / 2), clamp(180px,19vw,265px));
+  }
+}
+@media (max-width:550px) {
+  .expanded .user-name, .expanded .window-controls button svg { display:none }
+  .expanded .bar { flex-wrap:nowrap; gap:4px }
+  .expanded .window-controls .expand { padding-inline:6px; gap:4px; white-space:nowrap }
 }
 .expanded .bubble {
   max-width: 94%;

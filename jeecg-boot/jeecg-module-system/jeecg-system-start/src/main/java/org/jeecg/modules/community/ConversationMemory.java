@@ -16,7 +16,7 @@ import static org.jeecg.modules.community.AssistantActions.digest;
 class ConversationMemory {
     static final int MAX_TURNS=30;
     record Target(String kind,String id,String title) {}
-    record Turn(String question,String answer,List<Target> targets) {}
+    record Turn(String question,String answer,List<Target> targets,String playbackId,long playableUntil) {}
     record State(String sessionId,List<Turn> turns) {}
     record Snapshot(String key,String original,List<Turn> turns,String preference) {}
     static class Expired extends RuntimeException {}
@@ -103,6 +103,15 @@ class ConversationMemory {
         return new Snapshot(key,raw,new ArrayList<>(state.turns()),preference());
     }
 
+    String playback(Assistant.Context ctx,String id) {
+        State state=decode(redis.opsForValue().get(key(ctx)));
+        if(!ctx.session().equals(state.sessionId())) throw new Replaced();
+        require(!state.turns().isEmpty());
+        Turn turn=state.turns().get(state.turns().size()-1);
+        require(id.equals(turn.playbackId()) && turn.playableUntil()>System.currentTimeMillis());
+        return turn.answer();
+    }
+
     private void replace(Snapshot snapshot,String next) {
         Long changed=redis.execute(REPLACE,List.of(snapshot.key()),snapshot.original(),next,Integer.toString(ttl));
         if(!Long.valueOf(1).equals(changed)) throw new Expired();
@@ -131,8 +140,11 @@ class ConversationMemory {
             return pos<0?Integer.MAX_VALUE:pos;
         }));
         var turns=snapshot.turns();
-        append(turns,new Turn(question,answer.reply(),targets));
+        String playbackId="answer".equals(answer.result()) && !answer.reply().isBlank()
+            ? UUID.randomUUID().toString() : "";
+        append(turns,new Turn(question,answer.reply(),targets,playbackId,System.currentTimeMillis()+300_000));
         replace(snapshot,encode(new State(ctx.session(),turns)));
-        return Map.of("turnCount",turns.size(),"ttlSeconds",ttl);
+        return playbackId.isEmpty() ? Map.of("turnCount",turns.size(),"ttlSeconds",ttl)
+            : Map.of("turnCount",turns.size(),"ttlSeconds",ttl,"playbackId",playbackId);
     }
 }
